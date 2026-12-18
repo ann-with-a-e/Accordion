@@ -14,8 +14,14 @@ const mssg=[
     (user:string)=>`-.- . . .--. / .-. . .--. .-.. -.-- .. -. --. / .-- .. - .... / .-- .- ..-. ..-. .-.. . / - --- / -.-. .-. . .- - . / -- .- -..- .. -- ..- -- / -.-. --- -. ..-. ..- ... .. --- -. <@${user}>`,
     (user:string)=>`hai! <@${user}>!! ngl ran out of ideas for welcome messages. rec me one?`,
 ];
+let prev=-1;
 function rng(userId: string): string {
-    const rand=Math.floor(Math.random()*mssg.length);
+    let rand: number;
+    do{
+        rand=Math.floor(Math.random()*mssg.length);
+    }
+    while (rand===prev && mssg.length>1);
+    prev=rand;
     return mssg[rand](userId);
 }
 (async()=>{
