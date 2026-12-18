@@ -24,13 +24,25 @@ function rng(userId: string): string {
     prev=rand;
     return mssg[rand](userId);
 }
+const emoji=["cat-heart","cat-wave", "hii", "sparkling_heart"];
+
 (async()=>{
-    app.event('member_joined_channel', async({event, say})=>{
+    app.event('member_joined_channel', async({event, say, client})=>{
         if (event.channel === process.env.CHANNEL_ID){
             const sendmssg=rng(event.user)
-            await say(sendmssg)
+            const result= await say(sendmssg)
+
+            if (result.ts){
+                const remoji=emoji[Math.floor(Math.random()*emoji.length)];
+                await client.reactions.add({
+                    channel: event.channel,
+                    timestamp: result.ts,
+                    name: remoji
+
+                });
+            }
         }
-    })
+    });
     app.command('/recwelcome',async({command,ack,respond})=>{
         await ack();
         const txt= command.text.trim();
@@ -43,6 +55,16 @@ function rng(userId: string): string {
         }
         mssg.push((user:string)=>txt.replace(/{user}/g,`<@${user}>`));
         await respond("Okie! I've added the mssg :yay: ");
+    });
+
+    app.command('/list',async({ack, respond})=>{
+        await ack();
+        const preview=mssg
+            .map((fn,index)=>`${index+1}.${fn("user")}`)
+            .join('\n');
+        await respond(`*What we have so far :eyes:* \n${preview}`);
+
+    
     });
     await app.start(process.env.PORT || 3000);
     app.logger.info("Woa, this works?");
