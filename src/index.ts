@@ -12,7 +12,7 @@ const mssg=[
     (user:string)=>`random question, <@${user}> if I wanted to gift someone bubble wrap, wuld I have to wrap it in gift wrap?`,
     (user:string)=>`hi <@${user}>, I'm here to deliver your amazon parcel? *sound of your parcel breaking in 5273 ways* Have a great day!`,
     (user:string)=>`-.- . . .--. / .-. . .--. .-.. -.-- .. -. --. / .-- .. - .... / .-- .- ..-. ..-. .-.. . / - --- / -.-. .-. . .- - . / -- .- -..- .. -- ..- -- / -.-. --- -. ..-. ..- ... .. --- -. <@${user}>`,
-    (user:string)=>`hai! <@${user}>!! ngl ran out of ideas for welcome messages. rec me one?`,
+    (user:string)=>`hai! <@${user}>!! ngl ran out of ideas for welcome messages. rec me one? hint- use </recwelcome>!`,
 ];
 let prev=-1;
 function rng(userId: string): string {
@@ -31,6 +31,19 @@ function rng(userId: string): string {
             await say(sendmssg)
         }
     })
+    app.command('/recwelcome',async({command,ack,respond})=>{
+        await ack();
+        const txt= command.text.trim();
+        if (!txt||!txt.includes('{user}')) {
+            await respond(
+                "Include `{user}` where you'd like to ping them!! Like: `/recwelcome hiya {user}` "
+            );
+            return;
+
+        }
+        mssg.push((user:string)=>txt.replace(/{user}/g,`<@${user}>`));
+        await respond("Okie! I've added the mssg :yay: ");
+    });
     await app.start(process.env.PORT || 3000);
     app.logger.info("Woa, this works?");
 })();
